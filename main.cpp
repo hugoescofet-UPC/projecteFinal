@@ -22,7 +22,7 @@ class Estado : public Publicacion {
 private:
 	int caracteres;
 public:
-	explicit Estado(int likesI, string fechaI, int caracteresI) : Publicacion(likesI, fechaI), caracteres(caracteresI);
+	explicit Estado(int likesI, string fechaI, int caracteresI) : Publicacion(likesI, fechaI), caracteres(caracteresI) {}
 
 	void getDatos() const override {
 		cout << "Caracteres: " << caracteres << "\nLikes: " << likes << "\t" << fecha << endl;
@@ -34,7 +34,7 @@ private:
 	int duracion;
 	string musica;
 public:
-	explicit Historia(int likesI, string fechaI, int duracionI, string musicaI) : Publicacion(likesI, fechaI), duracion(duracionI), musica(musicaI);
+	explicit Historia(int likesI, string fechaI, int duracionI, string musicaI) : Publicacion(likesI, fechaI), duracion(duracionI), musica(musicaI) {}
 
 	void getDatos() const override {
 		cout << "Musica: " << musica << "\nLikes: " << likes << "\tDuracion: " << duracion << "\t" << fecha << endl;
@@ -43,13 +43,13 @@ public:
 
 class Carrusel : public Publicacion {
 private:
-	string hashtags;
 	int cantidad;
+	string hashtags;
 public:
-	explicit Carrusel(int likesI, string fechaI, string hashtagsI, int cantidadI) : Publicacion(likesI, fechaI), hashtags(hashtagsI), cantidad(cantidadI);
+	explicit Carrusel(int likesI, string fechaI, int cantidadI, string hashtagsI) : Publicacion(likesI, fechaI), cantidad(cantidadI), hashtags(hashtagsI) {}
 
 	void getDatos() const override {
-		cout << "Cantidad: " << cantidad << "\nLikes: " << likes << "\t" << fecha << "\n" << hashtags;
+		cout << "Cantidad: " << cantidad << "\nLikes: " << likes << "\t" << fecha << "\n" << hashtags << endl;
 	}
 };
 
@@ -59,11 +59,11 @@ private:
 	string nombre;
 	int seguidores;
 	int seguidos;
-	vector <Estado> estados;
+	vector <Estado> estados; //COMPOS 1:N
 	vector <Historia> historias;
 	vector <Carrusel> carruseles;
 public:
-	explicit Perfil(string m = "undefined", int seguidores = 0, int seguidos = 0) : nombre(m), seguidores(seguidores), seguidos(seguidos) {}
+	explicit Perfil(string n = "undefined", int seguidoresI = 0, int seguidosI = 0) : nombre(n), seguidores(seguidoresI), seguidos(seguidosI) {}
 
 	string getNombre() const { return nombre; }
 	int getSeguidores() const { return seguidores; }
@@ -73,7 +73,7 @@ public:
 
 	void consultarPublicacion(const Publicacion& publi) const {
 		publi.getDatos();
-	}
+	} //ASOCIACION
 
 	void añadirEstado(int l, string f, int c)
 	{
@@ -82,79 +82,88 @@ public:
 
 	void añadirHistoria(int l, string f, int d, string m)
 	{
-		estados.emplace_back(l, f, d, m);
+		historias.emplace_back(l, f, d, m);
 	}
 
-	void añadirCarrusel(int l, string f, string h, int c)
+	void añadirCarrusel(int l, string f, int c, string h)
 	{
-		estados.emplace_back(l, f, h, c);
+		carruseles.emplace_back(l, f, c, h);
 	}
 
 	void mostrarPublicaciones() const {
 		for (const auto& e : estados) {
 			cout << "Estado" << endl;
-			cout << "- " << e.getDatos() << endl;
+			cout << "- ";
+			e.getDatos();
 		}
 		for (const auto& h : historias) {
 			cout << "Historia" << endl;
-			cout << "- " << h.getDatos() << endl;
+			cout << "- ";
+			h.getDatos();
 		}
 		for (const auto& c : carruseles) {
 			cout << "Carrusel" << endl;
-			cout << "- " << c.getDatos() << endl;
+			cout << "- ";
+			c.getDatos();
 		}
+	}
+
+};
 
 
-	};
+class Usuario {
+private:
+	string correo;
+	string ubicacion;
+	vector <Perfil> perfiles; //COMPO 1:N
+public:
+	explicit Usuario(string correo, string ubicacion, string n, int seguidoresI, int seguidosI) : correo(correo), ubicacion(ubicacion) {
+		perfiles.emplace_back(n, seguidoresI, seguidosI);
+	}
 
+	string getCorreo() const { return correo; }
+	string getUbicacion() const { return ubicacion; }
 
-	class Usuario {
-	private:
-		string correo;
-		string ubicacion;
-		vector <Perfil> perfils; //COMPO 1:N
-	public:
-		explicit Usuario(string correo, string ubicacion, string m, int seguidoresI, int seguidosI) : correo(correo), ubicacion(ubicacion) {
-			perfils.emplace_back(m, seguidoresI, seguidosI);
+	void añadirPerfil(string nombreP, int seguidoresP, int seguidosP)
+	{
+		perfiles.emplace_back(nombreP, seguidoresP, seguidosP);
+	}
+
+	void listarPerfiles() const {
+		for (const auto& p : perfiles) {
+			cout << "Perfil" << endl;
+			cout << "- " << p.getNombre() << endl;
+			cout << "- Seguidores: " << p.getSeguidores() << endl;
+			cout << "- Seguidos: " << p.getSeguidos() << endl;
 		}
+	}
+};
 
-		string getCorreo() const { return correo; }
-		string getUbicacion() const { return ubicacion; }
 
-		void añadirPerfil(string nombreP, int seguidoresP, int seguidosP)
-		{
-			perfils.emplace_back(nombreP, seguidoresP, seguidosP);
+class Comunidad {
+private:
+	vector <reference_wrapper <Perfil>> perfils; //AGREGACIO 1:N
+	reference_wrapper<Perfil> propietario; //AGREGACIO 1:1
+public:
+	explicit Comunidad(Perfil& prop) : propietario(prop) {}
+
+	void entrarPerfil(Perfil& p) { perfils.push_back(p); }
+	void listaPerfiles() const {
+		for (const Perfil& p : perfils) {
+			cout << "Perfil" << endl;
+			cout << "- " << p.getNombre() << endl;
+			cout << "- Seguidores: " << p.getSeguidores() << endl;
+			cout << "- Seguidos: " << p.getSeguidos() << endl;
 		}
+	}
+	void cambiarPropietario(Perfil& nuevoPropietario)
+	{
+		propietario = nuevoPropietario;
+	} //PREGUNTAR
 
-		void listarPerfiles() const {
-			for (const auto& p : perfils) {
-				cout << "Perfil" << endl;
-				cout << "- " << p.getNombre() << endl;
-				cout << "- " << p.getSeguidores() << endl;
-				cout << "- " << p.getSeguidos() << endl;
-			}
-		}
-	};
+	string getPropietario() const { return propietario.get().getNombre(); } //PREGUNTAR
+};
 
-
-	class Comunidad {
-	private:
-		vector <reference_wrapper <Perfil>> perfils; //AGREGACIO 1:N
-		Perfil& propietario; //AGREGACIO 1:1
-	public:
-		explicit Comunidad(Perfil& prop) : propietario(prop) {}
-
-		void entrarPerfil(Perfil& p) { perfils.push_back(p); }
-		void listaPerfiles() const{
-			for (const Perfil& p : perfils) {
-		cout << "Perfil" << endl;
-					cout << "- " << p.getNombre() << endl;
-					cout << "- " << p.getSeguidores() << endl;
-					cout << "- " << p.getSeguidos() << endl;
-				}
-		}
-			void cambiarPropietario(Perfil& nuevoPropietario)
-		{
-			propietario = nuevoPropietario;
-		}
-	};
+int main() {
+	cout << "Primer esquelet" << endl;
+}
