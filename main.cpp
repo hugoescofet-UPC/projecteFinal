@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <string>
 #include <vector>
@@ -63,7 +62,9 @@ private:
 	vector <Historia> historias;
 	vector <Carrusel> carruseles;
 public:
-	explicit Perfil(string n = "undefined", int seguidoresI = 0, int seguidosI = 0) : nombre(n), seguidores(seguidoresI), seguidos(seguidosI) {}
+	explicit Perfil(string nombreI = "undefined", int seguidoresI = 0, int seguidosI = 0) : nombre(nombreI), seguidores(seguidoresI), seguidos(seguidosI) {}
+
+	~Perfil() { cout << "Se ha eliminado el perfil " << nombre << " y sus publicaciones." << endl; }
 
 	string getNombre() const { return nombre; }
 	int getSeguidores() const { return seguidores; }
@@ -73,21 +74,28 @@ public:
 
 	void consultarPublicacion(const Publicacion& publi) const {
 		publi.getDatos();
-	} //ASOCIACION
+	} //ASOCIACION y referencia?
 
-	void añadirEstado(int l, string f, int c)
+	void añadirEstado(int likesP, string fechaP, int caracteresP)
 	{
-		estados.emplace_back(l, f, c);
+		estados.emplace_back(likesP, fechaP, caracteresP);
 	}
 
-	void añadirHistoria(int l, string f, int d, string m)
+	void añadirHistoria(int likesP, string fechaP, int duracionP, string musicaP)
 	{
-		historias.emplace_back(l, f, d, m);
+		historias.emplace_back(likesP, fechaP, duracionP, musicaP);
 	}
 
-	void añadirCarrusel(int l, string f, int c, string h)
+	void añadirCarrusel(int likesP, string fechaP, int cantidadP, string hashtagsP)
 	{
-		carruseles.emplace_back(l, f, c, h);
+		carruseles.emplace_back(likesP, fechaP, cantidadP, hashtagsP);
+	}
+
+	void eliminarPublicaciones() {
+		estados.clear();
+		historias.clear();
+		carruseles.clear();
+		cout << "Se han eliminado todas las publicaciones." << endl;
 	}
 
 	void mostrarPublicaciones() const {
@@ -117,9 +125,11 @@ private:
 	string ubicacion;
 	vector <Perfil> perfiles; //COMPO 1:N
 public:
-	explicit Usuario(string correo, string ubicacion, string n, int seguidoresI, int seguidosI) : correo(correo), ubicacion(ubicacion) {
-		perfiles.emplace_back(n, seguidoresI, seguidosI);
+	explicit Usuario(string correoI, string ubicacionI, string nombreI, int seguidoresI, int seguidosI) : correo(correoI), ubicacion(ubicacionI) {
+		perfiles.emplace_back(nombreI, seguidoresI, seguidosI);
 	}
+
+	~Usuario() { cout << "Se ha eliminado el usuario y sus perfiles." << endl; }
 
 	string getCorreo() const { return correo; }
 	string getUbicacion() const { return ubicacion; }
@@ -127,6 +137,16 @@ public:
 	void añadirPerfil(string nombreP, int seguidoresP, int seguidosP)
 	{
 		perfiles.emplace_back(nombreP, seguidoresP, seguidosP);
+	}
+
+	void eliminarPerfil()
+	{
+		if (!perfiles.empty()) {
+			perfiles.pop_back();
+			cout << "Perfiles restantes: " << perfiles.size() << endl;
+		}
+
+		else { cout << "No hay perfiles para eliminar" << endl; }
 	}
 
 	void listarPerfiles() const {
@@ -145,7 +165,9 @@ private:
 	vector <reference_wrapper <Perfil>> perfils; //AGREGACIO 1:N
 	reference_wrapper<Perfil> propietario; //AGREGACIO 1:1
 public:
-	explicit Comunidad(Perfil& prop) : propietario(prop) {}
+	explicit Comunidad(Perfil& propI) : propietario(propI) {}
+
+	~Comunidad() { cout << "Se ha eliminado la comunidad." << endl; }
 
 	void entrarPerfil(Perfil& p) { perfils.push_back(p); }
 	void listaPerfiles() const {
@@ -156,14 +178,35 @@ public:
 			cout << "- Seguidos: " << p.getSeguidos() << endl;
 		}
 	}
+	void buscarPerfiles(int minSeguidores) const {
+		for (const Perfil& p : perfils) {
+			if (p.getSeguidores() >= minSeguidores) {
+				cout << "Perfil" << endl;
+				cout << "- " << p.getNombre() << endl;
+				cout << "- Seguidores: " << p.getSeguidores() << endl;
+			}
+		}
+	}
+
 	void cambiarPropietario(Perfil& nuevoPropietario)
 	{
 		propietario = nuevoPropietario;
 	} //PREGUNTAR
 
-	string getPropietario() const { return propietario.get().getNombre(); } //PREGUNTAR
+	string getPropietario() const { return propietario.get().getNombre(); }
 };
 
-int main() {
-	cout << "Primer esquelet" << endl;
+
+//DESTRUCTORES? usar per altres funcions, passin coses, n perfils
+
+
+void imprimirHeader(string titulo) {
+	cout << "\t\t\t" << titulo << "\n-------------------------------------" << endl;
+}
+
+
+
+int main()
+{
+	imprimirHeader("hola");
 }
