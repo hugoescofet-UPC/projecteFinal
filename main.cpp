@@ -1,3 +1,5 @@
+
+
 #include <iostream>
 #include <string>
 #include <vector>
@@ -127,7 +129,9 @@ private:
 	vector <Perfil> perfiles; //COMPO 1:N
 public:
 	explicit Usuario(string correoI, string ubicacionI, string nombreI, int seguidoresI, int seguidosI) : correo(correoI), ubicacion(ubicacionI) {
-		perfiles.emplace_back(nombreI, seguidoresI, seguidosI);
+		cout << "Se ha creado un usuario con los siguientes datos:\n - Correo: " << correoI << "\n - Ubicacion: " << ubicacionI << endl;
+		perfiles.reserve(20);
+		añadirPerfil(nombreI, seguidoresI, seguidosI);
 	}
 
 	~Usuario() { cout << "Se ha eliminado el usuario y sus perfiles." << endl; }
@@ -138,6 +142,7 @@ public:
 	void añadirPerfil(string nombreP, int seguidoresP, int seguidosP)
 	{
 		perfiles.emplace_back(nombreP, seguidoresP, seguidosP);
+		cout << "Se ha creado el perfil '" << nombreP << "'" << endl;
 	}
 
 	string getNomPerfil(int perfilP) const
@@ -150,41 +155,24 @@ public:
 		perfiles[perfilP].cambiarNombre(nombreP);
 	}
 
-	void publicar(int tipoP, int contenidoP, string stringP, int perfilP)
-	{
-		int likesTemp = 0;
-		string fechaTemp = "2026";
-
-		switch (tipoP)
-		{
-		case 1:
-			perfiles[perfilP].añadirEstado(likesTemp, fechaTemp, contenidoP);
-			break;
-		case 2:
-			perfiles[perfilP].añadirHistoria(likesTemp, fechaTemp, contenidoP, stringP);
-			break;
-		case 3:
-			perfiles[perfilP].añadirCarrusel(likesTemp, fechaTemp, contenidoP, stringP);
-			break;
-		}
-	}
 
 	void eliminarPerfil()
 	{
-		if (!perfiles.empty()) {
+		if (perfiles.size() > 2) {
 			perfiles.pop_back();
 			cout << "Perfiles restantes: " << perfiles.size() << endl;
 		}
-
-		else { cout << "No hay perfiles para eliminar" << endl; }
+		else { cout << "En la version de prueba no se pueden eliminar los dos perfiles iniciales. Crea nuevos perfiles para hacer uso de esta funcion." << endl; }
 	}
 
 	void listarPerfiles() const {
+		int i = 0;
 		for (const auto& p : perfiles) {
-			cout << "Perfil" << endl;
+			cout << "Perfil " << i << endl;
 			cout << "- " << p.getNombre() << endl;
 			cout << "- Seguidores: " << p.getSeguidores() << endl;
 			cout << "- Seguidos: " << p.getSeguidos() << endl;
+			i++;
 		}
 	}
 
@@ -196,6 +184,8 @@ public:
 			return perfiles[0];
 		}
 	}
+
+	int getPerfilesSize() const { return perfiles.size(); }
 };
 
 
@@ -246,43 +236,6 @@ void imprimirHeader(string titulo) {
 	cout << "\t\t\t" << titulo << "\n-------------------------------------------------------" << endl;
 }
 
-// Registro subfunciones
-string registrarCorreo() {
-	system("cls");
-	string correoTemp;
-	imprimirHeader("Registrar > Correo");
-	cout << "\nBienvenid@,\nIntroduzca un correo para crear su usuario.\n\nCorreo: " << endl;
-	cin >> correoTemp;
-	return correoTemp;
-}
-
-string registrarUbicacion() {
-	system("cls");
-	string ubicacionTemp;
-	imprimirHeader("Registrar > Ubicacion");
-	cout << "\nPara continuar, introduzca su ubicacion.\n\nUbicacion: " << endl;
-	cin >> ubicacionTemp;
-	return ubicacionTemp;
-}
-
-string registrarPerfil() {
-	system("cls");
-	string perfilTemp;
-	imprimirHeader("Registrar > Usuario");
-	cout << "\nPara usar esta red social necesita crear un perfil,\nporfavor, introduzca un nombre para su perfil.\n\nNombre: " << endl;
-	cin >> perfilTemp;
-	return perfilTemp;
-}
-
-
-// Registro
-Usuario registrar() {
-	string correo = registrarCorreo();
-	string ubicacion = registrarUbicacion();
-	string perfil = registrarPerfil();
-	return Usuario(correo, ubicacion, perfil, 0, 0);
-}
-
 string menuCambionom(Usuario user1) {
 	system("cls");
 	string nomTemp;
@@ -295,27 +248,27 @@ string menuCambionom(Usuario user1) {
 
 
 //Publicar
-void publicarEstado(Usuario user1)
+void publicarEstado(Usuario& user1, int& indice)
 {
 	system("cls");
 	int numChar = 0;
 	imprimirHeader("Publicar estado");
 	cout << "Introduzca cuantos caracteres va a contener el estado: " << endl;
 	cin >> numChar;
-	user1.publicar(2, numChar, 0, 0);
+	user1.getPerfil(indice).añadirEstado(2, "0", numChar);
 }
 
-void publicarHistoria(Usuario user1)
+void publicarHistoria(Usuario& user1, int& indice)
 {
 	system("cls");
 	string nomMusica;
 	imprimirHeader("Publicar historia");
 	cout << "Introduzca que musica utilizar: " << endl;
 	cin >> nomMusica;
-	user1.publicar(2, 30, nomMusica, 0);
+	user1.getPerfil(indice).añadirHistoria(0, "0", 60, nomMusica);
 }
 
-void publicarCarrusel(Usuario user1)
+void publicarCarrusel(Usuario& user1, int& indice)
 {
 	system("cls");
 	int numDiapos = 0;
@@ -325,34 +278,46 @@ void publicarCarrusel(Usuario user1)
 	cin >> numDiapos;
 	cout << "Introduzca tambien los hashtags: " << endl;
 	cin >> hashtags;
-	user1.publicar(3, numDiapos, hashtags, 0);
+	user1.getPerfil(indice).añadirCarrusel(0, "0", numDiapos, hashtags);
 }
 
-void publicarMenu(Usuario user1)
+void menuPublicar()
 {
-	system("cls");
-	int opcion = 0;
 	imprimirHeader("Publicar");
 	cout << "1. Publicar estado" << endl;
 	cout << "2. Publicar historia" << endl;
 	cout << "3. Publicar carrusel" << endl;
 	cout << "4. Salir" << endl;
+}
+
+void ejecutarMenuPublicar(Usuario& user1, int& indice)
+{
+	system("cls");
+	int opcion = 0;
+
 	do {
+		menuPublicar();
 		cout << "Escoge una opcion: ";
 		cin >> opcion;
 
 		switch (opcion)
 		{
 		case 1:
-			publicarEstado(user1);
+			publicarEstado(user1, indice);
+			system("cls");
+			cout << "Se ha publicado el estado." << endl;
 			break;
 
 		case 2:
-			publicarHistoria(user1);
+			publicarHistoria(user1, indice);
+			system("cls");
+			cout << "Se ha publicado la historia." << endl;
 			break;
 
 		case 3:
-			publicarCarrusel(user1);
+			publicarCarrusel(user1, indice);
+			system("cls");
+			cout << "Se ha publicado el carrusel." << endl;
 			break;
 
 		case 4:
@@ -366,64 +331,103 @@ void publicarMenu(Usuario user1)
 	} while (opcion != 4);
 }
 
+void menuCambiarPerfil(Usuario& user1, int& indice) {
 
-// Perfil
-void ejecutarMenuPerfil(Usuario user1) {
-	int opcion = 0;
-	Estado Bienvenido(100, "2026", 15);
+	int indiceTemp;
+	do {
+		cout << "Perfil actual: " << user1.getNomPerfil(indice) << "\n" << endl;
+		user1.listarPerfiles();
+		cout << "Introduzca a que perfil cambiar: " << endl;
+		cin >> indiceTemp;
 
-	system("cls");
+		if ((indiceTemp + 1) > user1.getPerfilesSize() || indiceTemp < 0)
+		{
+			system("cls");
+			cout << "El perfil '" << indiceTemp << "' no existe. Por favor, introduzca otro numero." << endl;
+		}
+		else
+		{
+			indice = indiceTemp;
+			system("cls");
+			cout << "Se ha cambiado al perfil '" << indice << ". " << user1.getNomPerfil(indice) << "'" << endl;
+			return;
+		}
+	} while (true);
+}
+
+void menuPerfil(string nomP) {
 	imprimirHeader("Perfil");
-	cout << user1.getNomPerfil(0) << endl;
-
+	cout << nomP << endl;
 	cout << "1. Cambiar nombre" << endl;
-	cout << "2. Añadir publicacion" << endl;
+	cout << "2. Agregar publicacion" << endl;
 	cout << "3. Datos del perfil" << endl;
 	cout << "4. Consultar publicacion de bienvenida" << endl;
 	cout << "5. Mostrar publicaciones" << endl;
 	cout << "6. Eliminar publicaciones" << endl;
-	cout << "7. Salir" << endl;
+	cout << "7. Cambiar perfil" << endl;
+	cout << "8. Salir" << endl;
+}
+
+// Perfil 0 o 1, preguntar, de user1, crear variable q sera 0 o 1. 
+void ejecutarMenuPerfil(Usuario& user1, int& indice) {
+	int opcion = 0;
+	Estado Bienvenido(100, "2026", 15);
+
+	system("cls");
 
 	do {
+		menuPerfil(user1.getNomPerfil(indice));
 		cout << "Escoge una opcion: ";
 		cin >> opcion;
 
 		switch (opcion)
 		{
 		case 1:
-			user1.cambiarNomPerfil(menuCambionom(user1), 0);
+			user1.cambiarNomPerfil(menuCambionom(user1), indice);
 			break;
 
 		case 2:
-			publicarMenu(user1);
+			ejecutarMenuPublicar(user1, indice); //Perfil?
+			system("cls");
 			break;
 
 		case 3:
-			cout << "Nombre: " << user1.getPerfil(0).getNombre() << "\nSeguidores: " << user1.getPerfil(0).getSeguidores() << "\nSeguidos: " << user1.getPerfil(0).getSeguidos() << endl;
+			system("cls");
+			cout << "Nombre: " << user1.getPerfil(indice).getNombre() << "\nSeguidores: " << user1.getPerfil(indice).getSeguidores() << "\nSeguidos: " << user1.getPerfil(indice).getSeguidos() << endl;
 			break;
 
 		case 4:
-			user1.getPerfil(0).consultarPublicacion(Bienvenido);
+			system("cls");
+			user1.getPerfil(indice).consultarPublicacion(Bienvenido);
 			break;
 
 		case 5:
-			user1.getPerfil(0).mostrarPublicaciones();
+			system("cls");
+			user1.getPerfil(indice).mostrarPublicaciones();
 			break;
 
 		case 6:
-			user1.getPerfil(0).eliminarPublicaciones();
+			system("cls");
+			user1.getPerfil(indice).eliminarPublicaciones();
 			break;
 
 		case 7:
+			system("cls");
+			menuCambiarPerfil(user1, indice);
+			break;
+
+		case 8:
+			system("cls");
 			cout << "Has salido correctamente de este menu." << endl;
 			break;
 
 		default:
+			system("cls");
 			cout << "No es una opcion disponible." << endl;
 			break;
 		}
 
-	} while (opcion != 7);
+	} while (opcion != 8);
 
 }
 
@@ -450,12 +454,13 @@ void pedirDatos() {
 }
 
 
+
 //Comunidad
 void menuComunidad() {
 	imprimirHeader("Comunidad");
 	cout << "1. Nombre del propietario" << endl;
 	cout << "2. Cambiar de propietario" << endl;
-	cout << "3. Añadir perfiles a la comunidad" << endl;
+	cout << "3. Agregar perfiles a la comunidad" << endl;
 	cout << "4. Listar perfiles de la comunidad" << endl;
 	cout << "5. Buscar perfiles por minimo de seguidores" << endl;
 	cout << "6. Salir de este menu" << endl;
@@ -463,20 +468,15 @@ void menuComunidad() {
 
 
 //Función principal de Comunidad
-void ejecutarMenuComunidad() {
-	cout << "Datos del propietario inicial:\n";
-	pedirDatos();
-	Perfil propInicial(nomPropTemp, sgdrsPropTemp, sgdsPropTemp);
+void ejecutarMenuComunidad(Comunidad& com1, Usuario& user1, Usuario& user2) {
 
 	//Variables auxiliares
-	Perfil propNuevo;
-	Perfil p1Com;
-	Perfil p2Com;
-	int contadorPerfiles = 0;
+	static int contadorPerfiles = 0;
+	static int indice = 1;
 	int minSeg;
 
-	Comunidad Com1(propInicial);
 	int opcion = 0;
+	system("cls");
 
 	do {
 		menuComunidad();
@@ -485,50 +485,56 @@ void ejecutarMenuComunidad() {
 
 		switch (opcion) {
 		case 1:
-			cout << "Nombre del propietario: " << Com1.getPropietario() << endl;
+			system("cls");
+			cout << "Nombre del propietario: " << com1.getPropietario() << endl;
 			break;
 
 		case 2:
-			pedirDatos();
-			propNuevo = Perfil(nomPropTemp, sgdrsPropTemp, sgdsPropTemp);
-			Com1.cambiarPropietario(propNuevo);
+			system("cls");
+			cout << "Se va a cambiar de propietario al otro perfil de tu usuario" << endl;
+			com1.cambiarPropietario(user1.getPerfil(indice));
+			if (indice == 1) { indice--; }
+			else { indice++; }
 			break;
 
 		case 3:
+			system("cls");
 			if (contadorPerfiles == 0) {
-				pedirDatos();
-				p1Com = Perfil(nomPropTemp, sgdrsPropTemp, sgdsPropTemp);
-				Com1.entrarPerfil(p1Com);
+				cout << "Se va a agregar tu otro perfil" << endl;
+				com1.entrarPerfil(user1.getPerfil(1));
 				contadorPerfiles++;
 			}
 
 			else if (contadorPerfiles == 1) {
-				pedirDatos();
-				p2Com = Perfil(nomPropTemp, sgdrsPropTemp, sgdsPropTemp);
-				Com1.entrarPerfil(p2Com);
+				cout << "Se va a agregar un perfil de un usuaio ajeno" << endl;
+				com1.entrarPerfil(user2.getPerfil(0));
 				contadorPerfiles++;
 			}
 
 			else {
-				cout << "Max. de perfiles alcanzado en la comunidad." << endl;
+				cout << "Max. de perfiles alcanzado en la comunidad para el plan gratuito." << endl;
 			}
 			break;
 
 		case 4:
-			Com1.listaPerfiles();
+			system("cls");
+			com1.listaPerfiles();
 			break;
 
 		case 5:
+			system("cls");
 			cout << "Minimo de seguidores: ";
 			cin >> minSeg;
-			Com1.buscarPerfiles(minSeg);
+			com1.buscarPerfiles(minSeg);
 			break;
 
 		case 6:
+			system("cls");
 			cout << "Has salido correctamente de este menú. " << endl;
 			break;
 
 		default:
+			system("cls");
 			cout << "No es una opcion disponible." << endl;
 			break;
 		}
@@ -537,19 +543,20 @@ void ejecutarMenuComunidad() {
 }
 
 
-//CONTINUACIÓN USUARIO PAU
+//MENU USUARIO PAU
 void menuUsuario() {
 	imprimirHeader("Usuario");
 	cout << "1. Ver datos de la cuenta" << endl;
-	cout << "2. Añadir nuevo perfil" << endl;
+	cout << "2. Agregar nuevo perfil" << endl;
 	cout << "3. Eliminar ultimo perfil" << endl;
 	cout << "4. Listar mis perfiles" << endl;
 	cout << "5. Salir de este menu" << endl;
 }
 
 
-void ejecutarMenuUsuario(Usuario user1) {
+void ejecutarMenuUsuario(Usuario& user1) {
 	int opcion = 0;
+	system("cls");
 
 	do {
 		menuUsuario();
@@ -558,28 +565,35 @@ void ejecutarMenuUsuario(Usuario user1) {
 
 		switch (opcion) {
 		case 1:
+			system("cls");
 			cout << "Correo: " << user1.getCorreo() << endl;
 			cout << "Ubicacion: " << user1.getUbicacion() << endl;
 			break;
 
 		case 2:
+			system("cls");
+			cout << "Introduce los datos del nuevo perfil" << endl;
 			pedirDatos();
 			user1.añadirPerfil(nomPropTemp, sgdrsPropTemp, sgdsPropTemp);
 			break;
 
 		case 3:
+			system("cls");
 			user1.eliminarPerfil();
 			break;
 
 		case 4:
+			system("cls");
 			user1.listarPerfiles();
 			break;
 
 		case 5:
+			system("cls");
 			cout << "Has salido correctamente de este menu." << endl;
 			break;
 
 		default:
+			system("cls");
 			cout << "No es una opcion disponible." << endl;
 			break;
 		}
@@ -597,8 +611,9 @@ void menuPrincipal() {
 	cout << "4. Salir del codigo" << endl;
 }
 
-void ejecutarMenuPrincipal(Usuario user1) {
+void ejecutarMenuPrincipal(Usuario& user1, Usuario& user2, Comunidad& com1, int& indice) {
 	int opcion = 0;
+	system("cls");
 
 	do {
 		menuPrincipal();
@@ -611,11 +626,11 @@ void ejecutarMenuPrincipal(Usuario user1) {
 			break;
 
 		case 2:
-			ejecutarMenuPerfil(user1);
+			ejecutarMenuPerfil(user1, indice);
 			break;
 
 		case 3:
-			ejecutarMenuComunidad();
+			ejecutarMenuComunidad(com1, user1, user2);
 			break;
 
 		case 4:
@@ -634,8 +649,14 @@ void ejecutarMenuPrincipal(Usuario user1) {
 int main()
 {
 	int opcion;
-	Usuario user1(registrar());
+	int perfilActual = 0;
+	Usuario user1("johndoe@gmail.com", "America", "John Doe", 0, 0);
+	user1.añadirPerfil("Jane Doe", 0, 0);
 
-	ejecutarMenuPrincipal(user1);
+	Usuario user2("david@gmail.com", "Europa", "David Sanchez", 0, 0);
+
+	Comunidad com1(user1.getPerfil(0));
+
+	ejecutarMenuPrincipal(user1, user2, com1, perfilActual);
 
 }
